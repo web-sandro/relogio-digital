@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relógio Digital com Alarme</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #111827;
+      font-family: Arial, sans-serif;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .clock-container {
+      background: #1f2937;
+      padding: 40px;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      width: 350px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #38bdf8;
+    }
+
+    #clock {
+      font-size: 60px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      letter-spacing: 5px;
+    }
+
+    .alarm-box {
+      margin-top: 20px;
+    }
+
+    input[type="time"] {
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #38bdf8;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      margin: 5px;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+    }
+
+    #status {
+      margin-top: 15px;
+      font-size: 16px;
+      color: #22c55e;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="clock-container">
+    <h1>Relógio Digital</h1>
+
+    <div id="clock">00:00:00</div>
+
+    <div class="alarm-box">
+      <input type="time" id="alarmTime">
+
+      <br>
+
+      <button onclick="setAlarm()">Ativar Alarme</button>
+      <button onclick="stopAlarm()">Parar</button>
+
+      <div id="status"></div>
+    </div>
+  </div>
+
+  <script>
+    let alarmTime = null;
+    let alarmActive = false;
+
+    const alarmSound = new Audio(
+      "https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg"
+    );
+
+    function updateClock() {
+      const now = new Date();
+
+      let hours = String(now.getHours()).padStart(2, '0');
+      let minutes = String(now.getMinutes()).padStart(2, '0');
+      let seconds = String(now.getSeconds()).padStart(2, '0');
+
+      const currentTime = `${hours}:${minutes}:${seconds}`;
+
+      document.getElementById("clock").innerText = currentTime;
+
+      // Verifica alarme
+      if (alarmActive && alarmTime === `${hours}:${minutes}`) {
+        alarmSound.loop = true;
+        alarmSound.play();
+
+        document.getElementById("status").innerText =
+          "⏰ Alarme Tocando!";
+      }
+    }
+
+    function setAlarm() {
+      const input = document.getElementById("alarmTime").value;
+
+      if (!input) {
+        alert("Selecione um horário!");
+        return;
+      }
+
+      alarmTime = input;
+      alarmActive = true;
+
+      document.getElementById("status").innerText =
+        `Alarme definido para ${alarmTime}`;
+    }
+
+    function stopAlarm() {
+      alarmSound.pause();
+      alarmSound.currentTime = 0;
+
+      alarmActive = false;
+
+      document.getElementById("status").innerText =
+        "Alarme desligado";
+    }
+
+    setInterval(updateClock, 1000);
+
+    updateClock();
+  </script>
+
+</body>
+</html>
